@@ -5,16 +5,13 @@ extension OCI.Distribution {
 
         public init(_ text: some StringProtocol) throws(Error) {
             let text = String(text)
-            guard
-                text.contains(".") || text.contains(":") || text == "localhost",
-                !text.isEmpty,
-                text.utf8.allSatisfy({ byte in
-                    (97...122).contains(byte) || (65...90).contains(byte) || (48...57).contains(byte)
-                        || [46, 45, 58, 91, 93].contains(byte)
-                })
-            else {
+            guard Self.isValid(text.utf8) else {
                 throw .invalid(text)
             }
+            self.rawValue = text
+        }
+
+        internal init(validated text: String) {
             self.rawValue = text
         }
 
@@ -25,6 +22,21 @@ extension OCI.Distribution {
                 return nil
             }
         }
+    }
+}
+
+extension OCI.Distribution.Registry {
+    internal static func isValid(_ bytes: some Swift.Collection<UInt8>) -> Bool {
+        guard !bytes.isEmpty else { return false }
+        var hasSeparator = false
+        for byte in bytes {
+            switch byte {
+            case 97...122, 65...90, 48...57, 45, 91, 93: break
+            case 46, 58: hasSeparator = true
+            default: return false
+            }
+        }
+        return hasSeparator || bytes.elementsEqual("localhost".utf8)
     }
 }
 

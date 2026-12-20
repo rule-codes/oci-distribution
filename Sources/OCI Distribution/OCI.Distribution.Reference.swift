@@ -20,28 +20,36 @@ extension OCI.Distribution {
 
         public init(_ text: some StringProtocol) throws(Error) {
             let text = String(text)
-            var rest = Substring(text)
+            let bytes = text.utf8
+            var end = bytes.endIndex
             var digest: OCI.Image.Digest?
-            if let at = rest.firstIndex(of: "@") {
-                digest = OCI.Image.Digest(rawValue: String(rest[rest.index(after: at)...]))
+            if let at = bytes.firstIndex(of: 64) {
+                digest = OCI.Image.Digest(rawValue: String(text[bytes.index(after: at)...]))
                 guard digest != nil else { throw .invalid(text) }
-                rest = rest[..<at]
+                end = at
             }
+            var start = bytes.startIndex
             var registry: Registry?
-            if let slash = rest.firstIndex(of: "/"), let host = Registry(rawValue: String(rest[..<slash])) {
-                registry = host
-                rest = rest[rest.index(after: slash)...]
+            if let slash = bytes[start..<end].firstIndex(of: 47), Registry.isValid(bytes[start..<slash]) {
+                registry = Registry(validated: String(text[start..<slash]))
+                start = bytes.index(after: slash)
             }
             var tag: Tag?
-            if let colon = rest.lastIndex(of: ":") {
-                tag = Tag(rawValue: String(rest[rest.index(after: colon)...]))
-                guard tag != nil else { throw .invalid(text) }
-                rest = rest[..<colon]
+            if let colon = bytes[start..<end].lastIndex(of: 58) {
+                let tagStart = bytes.index(after: colon)
+                guard Tag.isValid(bytes[tagStart..<end]) else { throw .invalid(text) }
+                tag = Tag(validated: String(text[tagStart..<end]))
+                end = colon
             }
-            guard let name = Repository.Name(rawValue: String(rest)) else {
+            guard Repository.Name.isValid(bytes[start..<end]) else {
                 throw .invalid(text)
             }
-            self.init(registry: registry, name: name, tag: tag, digest: digest)
+            self.init(
+                registry: registry,
+                name: Repository.Name(validated: String(text[start..<end])),
+                tag: tag,
+                digest: digest
+            )
         }
 
         public init?(rawValue: String) {

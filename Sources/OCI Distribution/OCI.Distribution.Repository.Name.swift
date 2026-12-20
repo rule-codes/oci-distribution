@@ -5,11 +5,13 @@ extension OCI.Distribution.Repository {
 
         public init(_ text: some StringProtocol) throws(Error) {
             let text = String(text)
-            for component in text.split(separator: "/", omittingEmptySubsequences: false) {
-                guard Self.isComponent(Array(component.utf8)) else {
-                    throw .invalid(text)
-                }
+            guard Self.isValid(text.utf8) else {
+                throw .invalid(text)
             }
+            self.rawValue = text
+        }
+
+        internal init(validated text: String) {
             self.rawValue = text
         }
 
@@ -28,19 +30,27 @@ extension OCI.Distribution.Repository.Name {
         (97...122).contains(byte) || (48...57).contains(byte)
     }
 
-    private static func isComponent(_ bytes: [UInt8]) -> Bool {
-        var index = 0
+    internal static func isValid(_ bytes: some Swift.Collection<UInt8>) -> Bool {
+        var index = bytes.startIndex
         while true {
             let start = index
-            while index < bytes.count, isAlphanumeric(bytes[index]) { index += 1 }
+            while index < bytes.endIndex, isAlphanumeric(bytes[index]) { index = bytes.index(after: index) }
             guard index > start else { return false }
-            guard index < bytes.count else { return true }
+            guard index < bytes.endIndex else { return true }
+            if bytes[index] == 47 {
+                index = bytes.index(after: index)
+                continue
+            }
             let separatorStart = index
-            while index < bytes.count, !isAlphanumeric(bytes[index]) { index += 1 }
+            while index < bytes.endIndex, !isAlphanumeric(bytes[index]), bytes[index] != 47 {
+                index = bytes.index(after: index)
+            }
             let separator = bytes[separatorStart..<index]
+            let length = separator.count
+            let first = bytes[separatorStart]
             let valid =
-                separator.elementsEqual([46]) || separator.elementsEqual([95])
-                || separator.elementsEqual([95, 95]) || separator.allSatisfy { $0 == 45 }
+                (first == 46 && length == 1) || (first == 95 && length <= 2)
+                || (first == 45 && separator.allSatisfy { $0 == 45 })
             guard valid else { return false }
         }
     }
