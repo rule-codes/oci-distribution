@@ -18,5 +18,11 @@ extension `OCI.Distribution.Repository.Name Tests` {
                 try OCI.Distribution.Repository.Name(value)
             }
         }
+
+        @Test
+        func `a raw value is read as a name or refused`() {
+            #expect(OCI.Distribution.Repository.Name(rawValue: "library/ubuntu")?.rawValue == "library/ubuntu")
+            #expect(OCI.Distribution.Repository.Name(rawValue: "A") == nil)
+        }
     }
 }

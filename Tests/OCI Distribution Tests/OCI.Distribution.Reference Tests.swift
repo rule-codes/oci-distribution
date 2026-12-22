@@ -38,5 +38,11 @@ extension `OCI.Distribution.Reference Tests` {
         func `an invalid reference is rejected`(_ value: String) {
             #expect(throws: OCI.Distribution.Reference.Error.self) { try OCI.Distribution.Reference(value) }
         }
+
+        @Test
+        func `a raw value is read as a reference or refused`() throws {
+            #expect(OCI.Distribution.Reference(rawValue: "org/app:v1") == (try OCI.Distribution.Reference("org/app:v1")))
+            #expect(OCI.Distribution.Reference(rawValue: "Org/app") == nil)
+        }
     }
 }

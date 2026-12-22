@@ -1,6 +1,6 @@
 extension OCI.Distribution {
 
-    @frozen public struct Registry: Sendable, Equatable, Hashable, RawRepresentable {
+    @frozen public struct Registry: Equatable, Hashable, RawRepresentable {
         public let rawValue: String
 
         public init(_ text: some StringProtocol) throws(Error) {

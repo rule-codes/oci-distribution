@@ -16,5 +16,11 @@ extension `OCI.Distribution.Tag Tests` {
         func `an invalid tag is rejected`(_ value: String) {
             #expect(throws: OCI.Distribution.Tag.Error.self) { try OCI.Distribution.Tag(value) }
         }
+
+        @Test
+        func `a raw value is read as a tag or refused`() {
+            #expect(OCI.Distribution.Tag(rawValue: "v1.0.0")?.rawValue == "v1.0.0")
+            #expect(OCI.Distribution.Tag(rawValue: ".a") == nil)
+        }
     }
 }

@@ -1,6 +1,6 @@
 extension OCI.Distribution {
 
-    @frozen public struct Tag: Sendable, Equatable, Hashable, RawRepresentable {
+    @frozen public struct Tag: Equatable, Hashable, RawRepresentable {
         public let rawValue: String
 
         public init(_ text: some StringProtocol) throws(Error) {

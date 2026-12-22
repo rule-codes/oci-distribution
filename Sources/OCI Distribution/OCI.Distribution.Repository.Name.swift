@@ -1,6 +1,6 @@
 extension OCI.Distribution.Repository {
 
-    @frozen public struct Name: Sendable, Equatable, Hashable, RawRepresentable {
+    @frozen public struct Name: Equatable, Hashable, RawRepresentable {
         public let rawValue: String
 
         public init(_ text: some StringProtocol) throws(Error) {

@@ -1,6 +1,6 @@
 extension OCI.Distribution {
 
-    @frozen public struct Reference: Sendable, Equatable, Hashable {
+    @frozen public struct Reference: Equatable, Hashable {
         public let registry: Registry?
         public let name: Repository.Name
         public let tag: Tag?
