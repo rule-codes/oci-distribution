@@ -12,7 +12,7 @@ extension `OCI.Distribution.Repository.Name Tests` {
             #expect(try OCI.Distribution.Repository.Name(value).description == value)
         }
 
-        @Test(arguments: ["", "A", "a/", "/a", "a//b", "a___b", "a._b", ".a", "a-", "a b"])
+        @Test(arguments: ["", "A", "a/", "/a", "a//b", "a___b", "a._b", "a_.b", "a_-b", ".a", "a-", "a b"])
         func `an invalid name is rejected`(_ value: String) {
             #expect(throws: OCI.Distribution.Repository.Name.Error.self) {
                 try OCI.Distribution.Repository.Name(value)

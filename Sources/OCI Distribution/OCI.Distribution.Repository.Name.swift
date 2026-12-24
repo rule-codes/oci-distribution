@@ -49,8 +49,8 @@ extension OCI.Distribution.Repository.Name {
             let length = separator.count
             let first = bytes[separatorStart]
             let valid =
-                (first == 46 && length == 1) || (first == 95 && length <= 2)
-                || (first == 45 && separator.allSatisfy { $0 == 45 })
+                (first == 46 && length == 1)
+                || ((first == 45 || (first == 95 && length <= 2)) && separator.allSatisfy { $0 == first })
             guard valid else { return false }
         }
     }

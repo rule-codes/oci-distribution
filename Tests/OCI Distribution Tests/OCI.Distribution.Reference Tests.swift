@@ -34,7 +34,7 @@ extension `OCI.Distribution.Reference Tests` {
             #expect(reference.name.rawValue == "org/app")
         }
 
-        @Test(arguments: ["", "Ubuntu", "app:", "app:.x", "app@sha256:abc", "ghcr.io/", "a//b", "ghcr.io/App"])
+        @Test(arguments: ["", "Ubuntu", "app:", "app:.x", "app@sha256:abc", "ghcr.io/", "a//b", "ghcr.io/App", "ghcr.io/a_.b:v1"])
         func `an invalid reference is rejected`(_ value: String) {
             #expect(throws: OCI.Distribution.Reference.Error.self) { try OCI.Distribution.Reference(value) }
         }
