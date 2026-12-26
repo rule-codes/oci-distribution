@@ -64,10 +64,25 @@ extension OCI.Distribution {
 
 extension OCI.Distribution.Reference: CustomStringConvertible {
     public var description: String {
-        var text = registry.map { "\($0)/" } ?? ""
-        text += "\(name)"
-        if let tag { text += ":\(tag)" }
-        if let digest { text += "@\(digest)" }
+        var length = name.description.utf8.count
+        if let registry { length += registry.description.utf8.count + 1 }
+        if let tag { length += tag.description.utf8.count + 1 }
+        if let digest { length += digest.description.utf8.count + 1 }
+        var text = ""
+        text.reserveCapacity(length)
+        if let registry {
+            text += registry.description
+            text += "/"
+        }
+        text += name.description
+        if let tag {
+            text += ":"
+            text += tag.description
+        }
+        if let digest {
+            text += "@"
+            text += digest.description
+        }
         return text
     }
 }
